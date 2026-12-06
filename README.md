@@ -1,67 +1,73 @@
-# FinalProjectATP
 # 🖨️ Printing Service Management System
 
-A console-based application developed using **C++** to manage printing service orders, queue processing, completion history, and revenue reports.
+Aplikasi berbasis console yang dikembangkan menggunakan **C++** untuk mengelola pesanan jasa percetakan, antrean pencetakan, riwayat penyelesaian pesanan, dan laporan pendapatan.
 
-This project is developed as part of the **Final Project Algoritma dan Pemrograman (ATP) 2026**.
+Proyek ini dikembangkan sebagai bagian dari **Final Project Algoritma dan Pemrograman (ATP) 2026**.
 
-## 📌 Project Overview
+## 📌 Gambaran Umum Proyek
 
-The Printing Service Management System is designed to help printing businesses manage customer print orders efficiently. The system provides features for managing order data, processing printing queues, tracking completed orders, and generating reports.
+Printing Service Management System merupakan aplikasi yang dirancang untuk membantu usaha percetakan dalam mengelola pesanan pelanggan secara efisien.
 
-Each printing order contains customer information, document details, number of pages, number of copies, total price, and order status.
+Sistem ini menyediakan berbagai fitur, mulai dari pengelolaan data pesanan, pemrosesan antrean pencetakan, pencatatan riwayat pesanan yang telah diselesaikan, hingga pembuatan laporan.
 
-## ✨ Features
+Setiap pesanan percetakan memiliki informasi berupa data pelanggan, nama dokumen, jumlah halaman, jumlah salinan, total harga, dan status pesanan.
 
-### 1. Order Management (Linked List)
-- Add new printing orders.
-- Display all printing orders.
-- Update orders with `PENDING` status.
-- Delete orders with `PENDING` status.
-- Search orders by Print ID.
+## ✨ Fitur Utama
 
-### 2. Queue Management (Queue)
-- Add pending orders to the printing queue.
-- Process the next order using FIFO (First In, First Out).
-- Display all orders in the queue.
+### 1. Manajemen Pesanan (Linked List)
 
-### 3. Completion History (Stack)
-- Display completed orders.
-- Show the latest completed order first (LIFO).
-- Undo the latest completion and re-queue the order.
+- Menambahkan pesanan percetakan baru.
+- Menampilkan seluruh data pesanan.
+- Mengubah pesanan dengan status `PENDING`.
+- Menghapus pesanan dengan status `PENDING`.
+- Mencari pesanan berdasarkan Print ID.
 
-### 4. Sorting Algorithms
-- **Bubble Sort:** Sort orders by number of pages (ascending).
-- **Selection Sort:** Sort orders by total price (ascending).
+### 2. Manajemen Antrean (Queue)
 
-### 5. Recursive Reports
-- Calculate the total number of printed sheets.
-- Calculate total revenue from completed orders.
+- Memasukkan pesanan berstatus `PENDING` ke dalam antrean.
+- Memproses pesanan berikutnya menggunakan prinsip FIFO (First In, First Out).
+- Menampilkan seluruh pesanan dalam antrean.
 
-## 📊 Data Structure
+### 3. Riwayat Penyelesaian (Stack)
 
-Each printing order consists of the following attributes:
+- Menampilkan riwayat pesanan yang telah selesai.
+- Menampilkan pesanan terbaru terlebih dahulu menggunakan prinsip LIFO (Last In, First Out).
+- Membatalkan penyelesaian pesanan terakhir dan memasukkannya kembali ke antrean.
 
-| Attribute | Description |
+### 4. Algoritma Pengurutan (Sorting)
+
+- **Bubble Sort:** Mengurutkan pesanan berdasarkan jumlah halaman secara ascending (menaik).
+- **Selection Sort:** Mengurutkan pesanan berdasarkan total harga secara ascending (menaik).
+
+### 5. Laporan Rekursif (Recursion)
+
+- Menghitung total lembar yang telah dicetak.
+- Menghitung total pendapatan percetakan dari seluruh pesanan yang telah selesai.
+
+## 📊 Struktur Data
+
+Setiap pesanan percetakan memiliki atribut sebagai berikut:
+
+| Atribut | Deskripsi |
 |---|---|
-| Print ID | Unique order identification |
-| Customer Name | Customer's name |
-| Document Name | Name of the document |
-| Number of Pages | Number of pages per copy |
-| Number of Copies | Number of copies requested |
-| Total Price | Total printing cost |
-| Status | Order status |
+| Print ID | Identitas unik setiap pesanan |
+| Customer Name | Nama pelanggan |
+| Document Name | Nama dokumen yang dicetak |
+| Number of Pages | Jumlah halaman setiap salinan |
+| Number of Copies | Jumlah salinan yang dipesan |
+| Total Price | Total biaya pencetakan |
+| Status | Status pesanan |
 
-### Price Calculation
+### Perhitungan Harga
 
-The system uses the following formula:
+Sistem menggunakan rumus berikut untuk menghitung biaya pencetakan:
 
-- **Total Sheets** = Number of Pages × Number of Copies
-- **Total Price** = Total Sheets × Rp500
+- **Total Lembar** = Jumlah Halaman × Jumlah Salinan
+- **Total Harga** = Total Lembar × Rp500
 
-## 🔄 Order Status Workflow
+## 🔄 Alur Status Pesanan
 
-Each order follows this status flow:
+Setiap pesanan mengikuti alur status berikut:
 
 ```text
 PENDING
@@ -85,40 +91,41 @@ COMPLETED
  QUEUED
 ```
 
-**Status Description:**
-- `PENDING`: Newly created order that has not entered the queue.
-- `QUEUED`: Order waiting to be processed.
-- `COMPLETED`: Order that has been successfully processed.
+**Keterangan Status:**
 
-The Undo feature re-queues the latest completed order instead of restoring the entire previous program state.
+- `PENDING`: Pesanan baru dibuat dan belum dimasukkan ke dalam antrean.
+- `QUEUED`: Pesanan sedang menunggu untuk diproses.
+- `COMPLETED`: Pesanan telah berhasil diproses.
 
-## 🛠️ Technologies & Concepts
+Fitur Undo berfungsi untuk memasukkan kembali pesanan terakhir yang telah selesai ke dalam antrean, bukan mengembalikan seluruh kondisi program sebelumnya.
 
-- **Programming Language:** C++
-- **Interface:** Console-based application
-- **Data Structures:**
+## 🛠️ Teknologi dan Konsep yang Digunakan
+
+- **Bahasa Pemrograman:** C++
+- **Antarmuka:** Console-based application
+- **Struktur Data:**
   - Singly Linked List
-  - Queue (Array-based)
-  - Stack (Array-based)
-- **Algorithms:**
+  - Queue (berbasis array)
+  - Stack (berbasis array)
+- **Algoritma:**
   - Bubble Sort
   - Selection Sort
   - Recursion
 
-All data structures are implemented manually without using STL containers such as `std::stack`, `std::queue`, `std::vector`, `std::list`, or `std::sort`.
+Seluruh struktur data diimplementasikan secara mandiri tanpa menggunakan container STL seperti `std::stack`, `std::queue`, `std::vector`, `std::list`, maupun fungsi `std::sort`.
 
-## ⚙️ Business Rules
+## ⚙️ Aturan Sistem (Business Rules)
 
-- Every Print ID must be unique and cannot be changed.
-- New orders automatically receive `PENDING` status.
-- Only `PENDING` orders can be updated or deleted.
-- Only `PENDING` orders can enter the queue.
-- Orders are processed according to FIFO.
-- Completed orders are stored in the stack.
-- Completion history follows LIFO.
-- Undo re-queues the latest completed order.
-- Sorting must not change the order of IDs in the queue or stack.
-- Invalid inputs, empty structures, and full capacities must be handled properly.
-- All numerical inputs must be positive.
+- Setiap Print ID harus unik dan tidak dapat diubah.
+- Setiap pesanan baru secara otomatis memiliki status `PENDING`.
+- Hanya pesanan berstatus `PENDING` yang dapat diubah atau dihapus.
+- Hanya pesanan berstatus `PENDING` yang dapat dimasukkan ke dalam antrean.
+- Pemrosesan pesanan mengikuti prinsip FIFO.
+- Pesanan yang telah selesai diproses akan disimpan ke dalam stack.
+- Riwayat penyelesaian ditampilkan menggunakan prinsip LIFO.
+- Fitur Undo akan memasukkan kembali pesanan terakhir yang selesai ke dalam antrean.
+- Proses sorting tidak boleh mengubah urutan ID pada queue maupun stack.
+- Sistem harus menangani input tidak valid, struktur data kosong, dan kapasitas penuh dengan baik.
+- Seluruh input numerik harus bernilai positif.
 
- System | ATP 2026*
+ Management System | ATP 2026*
