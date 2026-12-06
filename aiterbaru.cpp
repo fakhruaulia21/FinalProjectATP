@@ -1,380 +1,662 @@
-#include <iostream>
-#include <cstring>
-#include <iomanip>
-#include <limits>
+// =====================================================================
+//  FINAL PROJECT ATP 2026
+//  Topik 05 : Printing Service Management System
+//  Bahasa   : C++ (console)
+//
+//  PEMBAGIAN TUGAS
+//  Orang 1 : Linked List (FR01-05) + fungsi tampil data
+//  Orang 2 : Queue / antrean circular array (FR06-08)
+//  Orang 3 : Stack, Undo, dan 2 fungsi Rekursif (FR09, 10, 13, 14)
+//  Orang 4 : Sorting (FR11-12), main/menu, validasi input, laporan Big O
+//
+//  Tidak memakai std::stack, std::queue, std::vector, std::list, std::sort
+// =====================================================================
 
+#include <iostream>
+#include <string>
+#include <iomanip>
+#include <cstdlib>
 using namespace std;
 
-// Final Project ATP 2026 - Topik 05
-// Program ini sengaja tidak memakai STL vector, stack, queue, list, atau sort.
+// ---------------------------------------------------------------------
+// KONSTANTA, STRUCT, DAN VARIABEL GLOBAL (disepakati bersama)
+// ---------------------------------------------------------------------
 const int KAPASITAS = 100;
-const long long HARGA_PER_LEMBAR = 500;
+const int HARGA_PER_LEMBAR = 500;
 
-struct Pesanan {
+struct PesananCetak {
     int id;
-    char namaPelanggan[100];
-    char namaDokumen[100];
+    string namaPelanggan;
+    string namaDokumen;
     int jumlahHalaman;
-    int jumlahSalinan;
+    int jumlahCopy;
     long long totalHarga;
-    char status[10];                 // PENDING, QUEUED, atau COMPLETED
-    Pesanan* next;
+    string status;          // PENDING, QUEUED, COMPLETED
+    PesananCetak* next;
 };
 
-Pesanan* head = NULL;                // Sumber data utama: singly linked list.
+PesananCetak* kepala = nullptr;      // head linked list
 
-// Queue circular berbasis array. Queue dan stack hanya menyimpan ID pesanan.
-int antrean[KAPASITAS];
-int depan = 0;
-int belakang = -1;
+int antrean[KAPASITAS];              // queue (circular array), menyimpan ID
+int depan = 0;                       // indeks elemen paling depan
+int belakang = 0;                    // indeks tempat enqueue berikutnya
 int jumlahAntrean = 0;
 
-int riwayat[KAPASITAS];
-int top = -1;
+int tumpukan[KAPASITAS];             // stack (array), menyimpan ID
+int atas = -1;                       // indeks elemen paling atas
 
-void bersihkan() {
-    cin.clear();
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+// ---------------------------------------------------------------------
+// PROTOTYPE FUNGSI
+// ---------------------------------------------------------------------
+// Orang 1
+PesananCetak* buatNode(int id, string nama, string dokumen, int halaman, int copy);
+void tambahDiAkhir(PesananCetak* nodeBaru);
+bool idSudahAda(int id);
+PesananCetak* cariNodeById(int id);
+void tampilkanHeaderTabel();
+void tampilkanPesanan(PesananCetak* node);
+void tambahPesanan();
+void tampilSemuaPesanan();
+void ubahPesanan();
+void hapusPesanan();
+void cariPesanan();
+
+// Orang 2
+void inisialisasiAntrean();
+bool antreanKosong();
+bool antreanPenuh();
+void enqueue(int id);
+int dequeue();
+void masukkanKeAntrean();
+void prosesPesananBerikutnya();
+void tampilAntrean();
+
+// Orang 3
+void inisialisasiTumpukan();
+bool tumpukanKosong();
+bool tumpukanPenuh();
+void push(int id);
+int pop();
+void tampilRiwayat();
+void batalkanPenyelesaian();
+long long hitungTotalLembarRekursif(PesananCetak* node);
+long long hitungTotalPendapatanRekursif(PesananCetak* node);
+
+// Orang 4
+void tukarData(PesananCetak* a, PesananCetak* b);
+void bubbleSortJumlahHalaman();
+void selectionSortTotalHarga();
+void tampilkanMenu();
+int bacaAngka(const string& prompt, bool bolehNol = false);
+string bacaTeks(const string& prompt);
+
+
+// =====================================================================
+// ORANG 1 : LINKED LIST (FR01 - FR05)
+// =====================================================================
+
+PesananCetak* buatNode(int id, string nama, string dokumen, int halaman, int copy) {
+    PesananCetak* node = new PesananCetak;
+    node->id = id;
+    node->namaPelanggan = nama;
+    node->namaDokumen = dokumen;
+    node->jumlahHalaman = halaman;
+    node->jumlahCopy = copy;
+    node->totalHarga = (long long)halaman * copy * HARGA_PER_LEMBAR;
+    node->status = "PENDING";               // BR02
+    node->next = nullptr;
+    return node;
 }
 
-int bacaAngka(const char* pesan) {
-    int nilai;
-    while (true) {
-        cout << pesan;
-        if (cin >> nilai && nilai > 0) {
-            bersihkan();
-            return nilai;
-        }
-        cout << "Input harus berupa bilangan bulat positif.\n";
-        bersihkan();
+void tambahDiAkhir(PesananCetak* nodeBaru) {
+    if (kepala == nullptr) {
+        kepala = nodeBaru;
+        return;
     }
-}
-
-int bacaMenu() {
-    int pilihan;
-    cout << "Pilih menu: ";
-    if (!(cin >> pilihan)) {
-        cout << "Pilihan menu tidak valid.\n";
-        bersihkan();
-        return -1;
+    PesananCetak* p = kepala;
+    while (p->next != nullptr) {
+        p = p->next;
     }
-    bersihkan();
-    return pilihan;
+    p->next = nodeBaru;
 }
 
-void bacaTeks(const char* pesan, char tujuan[], int ukuran) {
-    while (true) {
-        cout << pesan;
-        cin.getline(tujuan, ukuran);
-        if (strlen(tujuan) > 0) return;
-        cout << "Data tidak boleh kosong.\n";
+bool idSudahAda(int id) {
+    return cariNodeById(id) != nullptr;
+}
+
+// Fungsi SEARCH (untuk analisis kompleksitas)
+// Time complexity            : O(n)  -> worst case menelusuri seluruh node
+// Auxiliary space complexity : O(1)  -> hanya satu pointer bantu
+PesananCetak* cariNodeById(int id) {
+    PesananCetak* p = kepala;
+    while (p != nullptr) {
+        if (p->id == id) return p;
+        p = p->next;
     }
+    return nullptr;
 }
 
-// Search pada linked list: O(n) waktu, O(1) auxiliary space.
-Pesanan* cariPesananId(int id) {
-    Pesanan* sekarang = head;
-    while (sekarang != NULL) {
-        if (sekarang->id == id) return sekarang;
-        sekarang = sekarang->next;
-    }
-    return NULL;
+void tampilkanHeaderTabel() {
+    cout << left
+         << setw(8)  << "ID"
+         << setw(18) << "Pelanggan"
+         << setw(20) << "Dokumen"
+         << setw(8)  << "Hal"
+         << setw(8)  << "Copy"
+         << setw(14) << "Total (Rp)"
+         << "Status" << endl;
+    cout << string(84, '-') << endl;
 }
 
-long long hitungTotal(int halaman, int salinan) {
-    return static_cast<long long>(halaman) * salinan * HARGA_PER_LEMBAR;
+void tampilkanPesanan(PesananCetak* node) {
+    cout << left
+         << setw(8)  << node->id
+         << setw(18) << node->namaPelanggan
+         << setw(20) << node->namaDokumen
+         << setw(8)  << node->jumlahHalaman
+         << setw(8)  << node->jumlahCopy
+         << setw(14) << node->totalHarga
+         << node->status << endl;
 }
 
-void tampilkanPesanan(const Pesanan* p) {
-    cout << "ID             : " << p->id << '\n';
-    cout << "Nama pelanggan : " << p->namaPelanggan << '\n';
-    cout << "Nama dokumen   : " << p->namaDokumen << '\n';
-    cout << "Jumlah halaman : " << p->jumlahHalaman << '\n';
-    cout << "Jumlah salinan : " << p->jumlahSalinan << '\n';
-    cout << "Total lembar   : " << p->jumlahHalaman * p->jumlahSalinan << '\n';
-    cout << "Total harga    : Rp" << p->totalHarga << '\n';
-    cout << "Status         : " << p->status << '\n';
-}
-
+// FR01 / menu 1
 void tambahPesanan() {
-    int id = bacaAngka("Masukkan Print ID: ");
-    if (cariPesananId(id) != NULL) {
-        cout << "Gagal: ID sudah digunakan dan tidak boleh duplikat.\n";
+    cout << "\n=== Tambah Pesanan Cetak ===" << endl;
+    int id = bacaAngka("ID pesanan (angka positif): ");
+    if (idSudahAda(id)) {                   // BR01: ID harus unik
+        cout << "Gagal: ID " << id << " sudah digunakan." << endl;
         return;
     }
+    string nama    = bacaTeks("Nama pelanggan : ");
+    string dokumen = bacaTeks("Nama dokumen   : ");
+    int halaman    = bacaAngka("Jumlah halaman : ");
+    int copy       = bacaAngka("Jumlah copy    : ");
 
-    Pesanan* baru = new Pesanan;
-    baru->id = id;
-    bacaTeks("Nama pelanggan: ", baru->namaPelanggan, 100);
-    bacaTeks("Nama dokumen: ", baru->namaDokumen, 100);
-    baru->jumlahHalaman = bacaAngka("Jumlah halaman: ");
-    baru->jumlahSalinan = bacaAngka("Jumlah salinan: ");
-    baru->totalHarga = hitungTotal(baru->jumlahHalaman, baru->jumlahSalinan);
-    strcpy(baru->status, "PENDING"); // Data baru selalu PENDING (BR02).
-    baru->next = NULL;
-
-    if (head == NULL) head = baru;
-    else {
-        Pesanan* akhir = head;
-        while (akhir->next != NULL) akhir = akhir->next;
-        akhir->next = baru;
-    }
-    cout << "Pesanan berhasil ditambahkan. Total harga: Rp" << baru->totalHarga << '\n';
+    PesananCetak* baru = buatNode(id, nama, dokumen, halaman, copy);
+    tambahDiAkhir(baru);
+    cout << "Pesanan berhasil ditambahkan. Total harga: Rp"
+         << baru->totalHarga << " (status PENDING)" << endl;
 }
 
-void tampilkanSemuaPesanan() {
-    if (head == NULL) {
-        cout << "Belum ada pesanan.\n";
+// FR02 / menu 2
+void tampilSemuaPesanan() {
+    cout << "\n=== Daftar Seluruh Pesanan ===" << endl;
+    if (kepala == nullptr) {                // BR09
+        cout << "Data pesanan masih kosong." << endl;
         return;
     }
-    cout << "\n========== SEMUA PESANAN ==========" << '\n';
-    for (Pesanan* p = head; p != NULL; p = p->next) {
+    tampilkanHeaderTabel();
+    PesananCetak* p = kepala;
+    while (p != nullptr) {
         tampilkanPesanan(p);
-        cout << "------------------------------------\n";
+        p = p->next;
     }
 }
 
+// FR03 / menu 3
 void ubahPesanan() {
-    int id = bacaAngka("ID pesanan yang akan diubah: ");
-    Pesanan* p = cariPesananId(id);
-    if (p == NULL) { cout << "Pesanan tidak ditemukan.\n"; return; }
-    if (strcmp(p->status, "PENDING") != 0) {
-        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah.\n";
+    cout << "\n=== Ubah Pesanan ===" << endl;
+    if (kepala == nullptr) {
+        cout << "Data pesanan masih kosong." << endl;
         return;
     }
-
-    // ID tidak ditanyakan ulang karena ID tidak boleh diubah (BR01).
-    bacaTeks("Nama pelanggan baru: ", p->namaPelanggan, 100);
-    bacaTeks("Nama dokumen baru: ", p->namaDokumen, 100);
-    p->jumlahHalaman = bacaAngka("Jumlah halaman baru: ");
-    p->jumlahSalinan = bacaAngka("Jumlah salinan baru: ");
-    p->totalHarga = hitungTotal(p->jumlahHalaman, p->jumlahSalinan);
-    cout << "Pesanan berhasil diubah. Total harga baru: Rp" << p->totalHarga << '\n';
+    int id = bacaAngka("ID pesanan yang diubah: ");
+    PesananCetak* node = cariNodeById(id);
+    if (node == nullptr) {
+        cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
+        return;
+    }
+    if (node->status != "PENDING") {        // BR03
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah "
+             << "(status saat ini: " << node->status << ")." << endl;
+        return;
+    }
+    // ID tidak boleh diubah (BR01)
+    node->namaPelanggan = bacaTeks("Nama pelanggan baru : ");
+    node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
+    node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
+    node->jumlahCopy    = bacaAngka("Jumlah copy baru    : ");
+    node->totalHarga = (long long)node->jumlahHalaman * node->jumlahCopy * HARGA_PER_LEMBAR;
+    cout << "Pesanan berhasil diubah. Total harga baru: Rp" << node->totalHarga << endl;
 }
 
+// FR04 / menu 4
 void hapusPesanan() {
-    int id = bacaAngka("ID pesanan yang akan dihapus: ");
-    Pesanan* sekarang = head;
-    Pesanan* sebelumnya = NULL;
-    while (sekarang != NULL && sekarang->id != id) {
-        sebelumnya = sekarang;
-        sekarang = sekarang->next;
-    }
-    if (sekarang == NULL) { cout << "Pesanan tidak ditemukan.\n"; return; }
-    if (strcmp(sekarang->status, "PENDING") != 0) {
-        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat dihapus.\n";
+    cout << "\n=== Hapus Pesanan ===" << endl;
+    if (kepala == nullptr) {
+        cout << "Data pesanan masih kosong." << endl;
         return;
     }
-    if (sebelumnya == NULL) head = sekarang->next;
-    else sebelumnya->next = sekarang->next;
-    delete sekarang;
-    cout << "Pesanan berhasil dihapus.\n";
+    int id = bacaAngka("ID pesanan yang dihapus: ");
+    PesananCetak* node = cariNodeById(id);
+    if (node == nullptr) {
+        cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
+        return;
+    }
+    if (node->status != "PENDING") {        // BR03
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat dihapus "
+             << "(status saat ini: " << node->status << ")." << endl;
+        return;
+    }
+    if (kepala == node) {                   // hapus node pertama
+        kepala = node->next;
+    } else {                                // hapus node tengah / terakhir
+        PesananCetak* prev = kepala;
+        while (prev->next != node) {
+            prev = prev->next;
+        }
+        prev->next = node->next;
+    }
+    delete node;
+    cout << "Pesanan berhasil dihapus." << endl;
 }
 
+// FR05 / menu 5
 void cariPesanan() {
+    cout << "\n=== Cari Pesanan ===" << endl;
+    if (kepala == nullptr) {
+        cout << "Data pesanan masih kosong." << endl;
+        return;
+    }
     int id = bacaAngka("ID pesanan yang dicari: ");
-    Pesanan* p = cariPesananId(id);
-    if (p == NULL) cout << "Pesanan tidak ditemukan.\n";
-    else { cout << "\nPesanan ditemukan:\n"; tampilkanPesanan(p); }
+    PesananCetak* node = cariNodeById(id);
+    if (node == nullptr) {
+        cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
+    tampilkanPesanan(node);
 }
 
-bool tambahAntrean(int id) {
-    // Enqueue circular array: O(1) waktu dan O(1) auxiliary space.
-    if (jumlahAntrean == KAPASITAS) return false;
-    belakang = (belakang + 1) % KAPASITAS;
+
+// =====================================================================
+// ORANG 2 : QUEUE - CIRCULAR ARRAY (FR06 - FR08)
+// =====================================================================
+
+void inisialisasiAntrean() {
+    depan = 0;
+    belakang = 0;
+    jumlahAntrean = 0;
+}
+
+bool antreanKosong() {
+    return jumlahAntrean == 0;
+}
+
+bool antreanPenuh() {
+    return jumlahAntrean == KAPASITAS;
+}
+
+// Fungsi ENQUEUE (untuk analisis kompleksitas)
+// Time complexity            : O(1)  -> langsung isi indeks belakang
+// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
+// Prasyarat: pemanggil sudah memastikan antrean tidak penuh
+void enqueue(int id) {
     antrean[belakang] = id;
+    belakang = (belakang + 1) % KAPASITAS;
     jumlahAntrean++;
-    return true;
 }
 
-int ambilAntrean() {
+// Prasyarat: pemanggil sudah memastikan antrean tidak kosong
+int dequeue() {
     int id = antrean[depan];
     depan = (depan + 1) % KAPASITAS;
     jumlahAntrean--;
     return id;
 }
 
-bool tambahRiwayat(int id) {
-    // Push stack array: O(1) waktu dan O(1) auxiliary space.
-    if (top == KAPASITAS - 1) return false;
-    riwayat[++top] = id;
-    return true;
-}
-
-int ambilRiwayat() { return riwayat[top--]; }
-
-void masukkanAntrean() {
-    int id = bacaAngka("ID pesanan yang akan dimasukkan ke antrean: ");
-    Pesanan* p = cariPesananId(id);
-    if (p == NULL) { cout << "Pesanan tidak ditemukan.\n"; return; }
-    if (strcmp(p->status, "PENDING") != 0) {
-        cout << "Gagal: hanya pesanan PENDING yang boleh masuk antrean.\n";
+// FR06 / menu 6
+void masukkanKeAntrean() {
+    cout << "\n=== Masukkan Pesanan ke Antrean ===" << endl;
+    if (kepala == nullptr) {
+        cout << "Data pesanan masih kosong." << endl;
         return;
     }
-    if (!tambahAntrean(id)) {
-        cout << "Gagal: antrean penuh. Status pesanan tidak berubah.\n";
+    int id = bacaAngka("ID pesanan: ");
+    PesananCetak* node = cariNodeById(id);
+    if (node == nullptr) {
+        cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
         return;
     }
-    strcpy(p->status, "QUEUED");
-    cout << "Pesanan masuk ke antrean. Status menjadi QUEUED.\n";
+    if (node->status != "PENDING") {        // BR04
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat masuk antrean "
+             << "(status saat ini: " << node->status << ")." << endl;
+        return;
+    }
+    if (antreanPenuh()) {                   // BR10: tolak tanpa ubah apa pun
+        cout << "Gagal: antrean penuh (kapasitas " << KAPASITAS << ")." << endl;
+        return;
+    }
+    enqueue(id);
+    node->status = "QUEUED";
+    cout << "Pesanan " << id << " masuk antrean (status QUEUED)." << endl;
 }
 
-void prosesPesanan() {
-    if (jumlahAntrean == 0) { cout << "Antrean kosong. Tidak ada pesanan yang diproses.\n"; return; }
-    // Cek stack dulu agar dequeue/status tidak berubah jika stack penuh (BR10).
-    if (top == KAPASITAS - 1) { cout << "Gagal: riwayat penuh. Data tidak berubah.\n"; return; }
-    int id = ambilAntrean();
-    Pesanan* p = cariPesananId(id);
-    // ID queue berasal dari linked list dan ID tidak bisa diubah/hapus saat QUEUED.
-    strcpy(p->status, "COMPLETED");
-    tambahRiwayat(id);
-    cout << "Pesanan ID " << id << " selesai diproses. Status menjadi COMPLETED.\n";
+// FR07 / menu 7
+void prosesPesananBerikutnya() {
+    cout << "\n=== Proses Pesanan Berikutnya ===" << endl;
+    if (antreanKosong()) {                  // BR09
+        cout << "Antrean kosong, tidak ada pesanan untuk diproses." << endl;
+        return;
+    }
+    if (tumpukanPenuh()) {                  // BR10: cek SEBELUM dequeue
+        cout << "Gagal: riwayat penyelesaian penuh (kapasitas " << KAPASITAS
+             << "). Pesanan tidak diproses." << endl;
+        return;
+    }
+    int id = dequeue();                     // BR05: FIFO
+    PesananCetak* node = cariNodeById(id);
+    if (node != nullptr) {
+        node->status = "COMPLETED";
+    }
+    push(id);                               // masuk riwayat (stack)
+    cout << "Pesanan " << id << " selesai diproses (status COMPLETED)." << endl;
 }
 
-void tampilkanAntrean() {
-    if (jumlahAntrean == 0) { cout << "Antrean kosong.\n"; return; }
-    cout << "\n========== ANTREAN (DEPAN KE BELAKANG) ==========\n";
+// FR08 / menu 8
+void tampilAntrean() {
+    cout << "\n=== Antrean Pesanan (depan ke belakang) ===" << endl;
+    if (antreanKosong()) {                  // BR09
+        cout << "Antrean kosong." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
     for (int i = 0; i < jumlahAntrean; i++) {
-        int id = antrean[(depan + i) % KAPASITAS];
-        Pesanan* p = cariPesananId(id);
-        cout << (i + 1) << ". ID " << id << " | " << p->namaPelanggan
-             << " | " << p->namaDokumen << '\n';
+        int indeks = (depan + i) % KAPASITAS;
+        PesananCetak* node = cariNodeById(antrean[indeks]);
+        if (node != nullptr) {
+            tampilkanPesanan(node);
+        }
     }
 }
 
-void tampilkanRiwayat() {
-    if (top == -1) { cout << "Riwayat penyelesaian kosong.\n"; return; }
-    cout << "\n========== RIWAYAT (TERBARU KE TERLAMA) ==========\n";
-    for (int i = top; i >= 0; i--) {
-        Pesanan* p = cariPesananId(riwayat[i]);
-        cout << (top - i + 1) << ". ID " << p->id << " | " << p->namaPelanggan
-             << " | Rp" << p->totalHarga << '\n';
+
+// =====================================================================
+// ORANG 3 : STACK, UNDO, DAN REKURSI (FR09, FR10, FR13, FR14)
+// =====================================================================
+
+void inisialisasiTumpukan() {
+    atas = -1;
+}
+
+bool tumpukanKosong() {
+    return atas == -1;
+}
+
+bool tumpukanPenuh() {
+    return atas == KAPASITAS - 1;
+}
+
+// Fungsi PUSH (untuk analisis kompleksitas)
+// Time complexity            : O(1)  -> langsung isi indeks atas
+// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
+// Prasyarat: pemanggil sudah memastikan stack tidak penuh
+void push(int id) {
+    atas++;
+    tumpukan[atas] = id;
+}
+
+// Prasyarat: pemanggil sudah memastikan stack tidak kosong
+int pop() {
+    int id = tumpukan[atas];
+    atas--;
+    return id;
+}
+
+// FR09 / menu 9
+void tampilRiwayat() {
+    cout << "\n=== Riwayat Penyelesaian (terbaru ke terlama) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Belum ada riwayat penyelesaian." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
+    for (int i = atas; i >= 0; i--) {       // BR06: LIFO
+        PesananCetak* node = cariNodeById(tumpukan[i]);
+        if (node != nullptr) {
+            tampilkanPesanan(node);
+        }
     }
 }
 
-void undoPenyelesaian() {
-    if (top == -1) { cout << "Tidak ada penyelesaian yang dapat di-undo.\n"; return; }
-    // Cek queue dulu agar pop/status tidak berubah jika queue penuh (BR10).
-    if (jumlahAntrean == KAPASITAS) { cout << "Gagal: antrean penuh. Data tidak berubah.\n"; return; }
-    int id = ambilRiwayat();
-    Pesanan* p = cariPesananId(id);
-    tambahAntrean(id);                   // Masuk ke belakang antrean (BR07).
-    strcpy(p->status, "QUEUED");
-    cout << "Undo berhasil. ID " << id << " kembali ke belakang antrean.\n";
+// FR10 / menu 10
+void batalkanPenyelesaian() {
+    cout << "\n=== Batalkan Penyelesaian Terakhir (Undo) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Tidak ada riwayat yang dapat dibatalkan." << endl;
+        return;
+    }
+    if (antreanPenuh()) {                   // BR10: cek SEBELUM pop
+        cout << "Gagal: antrean penuh (kapasitas " << KAPASITAS
+             << "). Undo dibatalkan." << endl;
+        return;
+    }
+    int id = pop();
+    PesananCetak* node = cariNodeById(id);
+    if (node != nullptr) {
+        node->status = "QUEUED";            // BR07
+    }
+    enqueue(id);                            // masuk ke belakang antrean
+    cout << "Pesanan " << id << " dikembalikan ke antrean (status QUEUED)." << endl;
 }
 
-void tukarPesanan(Pesanan* a, Pesanan* b) {
-    // Menukar isi node, bukan pointer next. ID tetap melekat pada seluruh data pesanan.
-    int id = a->id; a->id = b->id; b->id = id;
-    char teks[100];
-    strcpy(teks, a->namaPelanggan); strcpy(a->namaPelanggan, b->namaPelanggan); strcpy(b->namaPelanggan, teks);
-    strcpy(teks, a->namaDokumen); strcpy(a->namaDokumen, b->namaDokumen); strcpy(b->namaDokumen, teks);
-    int angka = a->jumlahHalaman; a->jumlahHalaman = b->jumlahHalaman; b->jumlahHalaman = angka;
-    angka = a->jumlahSalinan; a->jumlahSalinan = b->jumlahSalinan; b->jumlahSalinan = angka;
-    long long harga = a->totalHarga; a->totalHarga = b->totalHarga; b->totalHarga = harga;
-    char status[10]; strcpy(status, a->status); strcpy(a->status, b->status); strcpy(b->status, status);
+// FR13 / menu 13 : total lembar dari pesanan COMPLETED
+// Fungsi REKURSIF (untuk analisis kompleksitas)
+// Time complexity            : O(n)  -> setiap node dikunjungi satu kali
+// Auxiliary space complexity : O(n)  -> kedalaman rekursi (call stack) sebanyak n
+long long hitungTotalLembarRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12: list kosong = 0
+        return 0;
+    }
+    long long lembar = 0;
+    if (node->status == "COMPLETED") {
+        lembar = (long long)node->jumlahHalaman * node->jumlahCopy;
+    }
+    return lembar + hitungTotalLembarRekursif(node->next);
 }
 
-void bubbleSortHalaman() {
-    // Bubble Sort linked list: O(n^2) waktu, O(1) auxiliary space.
-    if (head == NULL || head->next == NULL) { cout << "Data belum cukup untuk diurutkan.\n"; return; }
-    bool ditukar;
-    Pesanan* batas = NULL;
+// FR14 / menu 14 : total pendapatan dari pesanan COMPLETED
+long long hitungTotalPendapatanRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12
+        return 0;
+    }
+    long long pendapatan = 0;
+    if (node->status == "COMPLETED") {
+        pendapatan = node->totalHarga;
+    }
+    return pendapatan + hitungTotalPendapatanRekursif(node->next);
+}
+
+
+// =====================================================================
+// ORANG 4 : SORTING, MAIN/MENU, VALIDASI, DAN LAPORAN BIG O
+// =====================================================================
+
+// Menukar isi data dua node (pointer next TIDAK ditukar).
+// Karena queue dan stack hanya menyimpan ID, urutannya tidak terpengaruh (BR08).
+void tukarData(PesananCetak* a, PesananCetak* b) {
+    int tmpId = a->id;                       a->id = b->id;                           b->id = tmpId;
+    string tmpNama = a->namaPelanggan;       a->namaPelanggan = b->namaPelanggan;     b->namaPelanggan = tmpNama;
+    string tmpDok = a->namaDokumen;          a->namaDokumen = b->namaDokumen;         b->namaDokumen = tmpDok;
+    int tmpHal = a->jumlahHalaman;           a->jumlahHalaman = b->jumlahHalaman;     b->jumlahHalaman = tmpHal;
+    int tmpCopy = a->jumlahCopy;             a->jumlahCopy = b->jumlahCopy;           b->jumlahCopy = tmpCopy;
+    long long tmpTotal = a->totalHarga;      a->totalHarga = b->totalHarga;           b->totalHarga = tmpTotal;
+    string tmpStatus = a->status;            a->status = b->status;                   b->status = tmpStatus;
+}
+
+// FR11 / menu 11 : Bubble Sort berdasarkan jumlah halaman (ascending)
+// Time complexity            : O(n^2) worst/average, O(n) best case (sudah terurut, ada flag tukar)
+// Auxiliary space complexity : O(1)   -> hanya variabel bantu
+void bubbleSortJumlahHalaman() {
+    cout << "\n=== Urutkan Berdasarkan Jumlah Halaman (Bubble Sort) ===" << endl;
+    if (kepala == nullptr) {                // BR09
+        cout << "Data pesanan masih kosong." << endl;
+        return;
+    }
+    bool adaTukar;
+    PesananCetak* batas = nullptr;
     do {
-        ditukar = false;
-        Pesanan* p = head;
+        adaTukar = false;
+        PesananCetak* p = kepala;
         while (p->next != batas) {
             if (p->jumlahHalaman > p->next->jumlahHalaman) {
-                tukarPesanan(p, p->next);
-                ditukar = true;
+                tukarData(p, p->next);
+                adaTukar = true;
             }
             p = p->next;
         }
         batas = p;
-    } while (ditukar);
-    cout << "Data linked list berhasil diurutkan berdasarkan jumlah halaman (ascending).\n";
-}
+    } while (adaTukar);
 
-void selectionSortHarga() {
-    if (head == NULL || head->next == NULL) { cout << "Data belum cukup untuk diurutkan.\n"; return; }
-    for (Pesanan* awal = head; awal != NULL; awal = awal->next) {
-        Pesanan* minimum = awal;
-        for (Pesanan* p = awal->next; p != NULL; p = p->next)
-            if (p->totalHarga < minimum->totalHarga) minimum = p;
-        if (minimum != awal) tukarPesanan(awal, minimum);
-    }
-    cout << "Data linked list berhasil diurutkan berdasarkan total harga (ascending).\n";
-}
-
-// Traversal rekursif 1: O(n) waktu dan O(n) call-stack space.
-long long totalLembarSelesai(Pesanan* p) {
-    if (p == NULL) return 0;
-    long long lembar = (strcmp(p->status, "COMPLETED") == 0)
-        ? static_cast<long long>(p->jumlahHalaman) * p->jumlahSalinan : 0;
-    return lembar + totalLembarSelesai(p->next);
-}
-
-// Traversal rekursif 2: O(n) waktu dan O(n) call-stack space.
-long long totalPendapatan(Pesanan* p) {
-    if (p == NULL) return 0;
-    long long pendapatan = (strcmp(p->status, "COMPLETED") == 0) ? p->totalHarga : 0;
-    return pendapatan + totalPendapatan(p->next);
-}
-
-void hapusSemuaPesanan() {
-    while (head != NULL) {
-        Pesanan* sementara = head;
-        head = head->next;
-        delete sementara;
+    cout << "Data berhasil diurutkan." << endl;
+    tampilkanHeaderTabel();
+    PesananCetak* q = kepala;
+    while (q != nullptr) {
+        tampilkanPesanan(q);
+        q = q->next;
     }
 }
 
-void tampilkanPilihan() {
-    cout << "\n============================================\n";
-    cout << " PRINTING SERVICE MANAGEMENT SYSTEM\n";
-    cout << "============================================\n";
-    cout << " 1. Tambah pesanan cetak\n";
-    cout << " 2. Tampilkan semua pesanan cetak\n";
-    cout << " 3. Ubah pesanan cetak\n";
-    cout << " 4. Hapus pesanan cetak\n";
-    cout << " 5. Cari pesanan cetak berdasarkan ID\n";
-    cout << " 6. Masukkan pesanan cetak ke antrean\n";
-    cout << " 7. Proses pesanan cetak berikutnya hingga selesai\n";
-    cout << " 8. Tampilkan antrean pesanan cetak\n";
-    cout << " 9. Tampilkan riwayat penyelesaian (terbaru dahulu)\n";
-    cout << "10. Batalkan penyelesaian terakhir dan antrekan ulang\n";
-    cout << "11. Urutkan berdasarkan jumlah halaman (Bubble Sort)\n";
-    cout << "12. Urutkan berdasarkan biaya cetak (Selection Sort)\n";
-    cout << "13. Hitung total lembar yang telah dicetak\n";
-    cout << "14. Hitung total pendapatan percetakan dari pesanan selesai\n";
-    cout << " 0. Keluar\n";
+// FR12 / menu 12 : Selection Sort berdasarkan total harga (ascending)
+// Time complexity            : O(n^2)
+// Auxiliary space complexity : O(1)
+void selectionSortTotalHarga() {
+    cout << "\n=== Urutkan Berdasarkan Biaya Cetak (Selection Sort) ===" << endl;
+    if (kepala == nullptr) {                // BR09
+        cout << "Data pesanan masih kosong." << endl;
+        return;
+    }
+    for (PesananCetak* i = kepala; i != nullptr; i = i->next) {
+        PesananCetak* min = i;
+        for (PesananCetak* j = i->next; j != nullptr; j = j->next) {
+            if (j->totalHarga < min->totalHarga) {
+                min = j;
+            }
+        }
+        if (min != i) {
+            tukarData(i, min);
+        }
+    }
+
+    cout << "Data berhasil diurutkan." << endl;
+    tampilkanHeaderTabel();
+    PesananCetak* q = kepala;
+    while (q != nullptr) {
+        tampilkanPesanan(q);
+        q = q->next;
+    }
+}
+
+void tampilkanMenu() {
+    cout << "\n=========================================" << endl;
+    cout << "   PRINTING SERVICE MANAGEMENT SYSTEM" << endl;
+    cout << "=========================================" << endl;
+    cout << " 1.  Tambah pesanan cetak" << endl;
+    cout << " 2.  Tampilkan seluruh pesanan" << endl;
+    cout << " 3.  Ubah pesanan (PENDING)" << endl;
+    cout << " 4.  Hapus pesanan (PENDING)" << endl;
+    cout << " 5.  Cari pesanan berdasarkan ID" << endl;
+    cout << " 6.  Masukkan pesanan ke antrean" << endl;
+    cout << " 7.  Proses pesanan berikutnya" << endl;
+    cout << " 8.  Tampilkan antrean" << endl;
+    cout << " 9.  Tampilkan riwayat penyelesaian" << endl;
+    cout << " 10. Batalkan penyelesaian terakhir (undo)" << endl;
+    cout << " 11. Urutkan berdasarkan jumlah halaman (Bubble Sort)" << endl;
+    cout << " 12. Urutkan berdasarkan biaya cetak (Selection Sort)" << endl;
+    cout << " 13. Total lembar yang telah dicetak" << endl;
+    cout << " 14. Total pendapatan percetakan" << endl;
+    cout << " 0.  Keluar" << endl;
+    cout << "=========================================" << endl;
+}
+
+// Mengembalikan bilangan bulat positif (BR11), maksimal 6 digit.
+// Jika bolehNol = true maka 0 juga diterima (untuk pilihan menu).
+// Input huruf, kosong, negatif, atau desimal akan diulang.
+int bacaAngka(const string& prompt, bool bolehNol) {
+    while (true) {
+        cout << prompt;
+        string s;
+        if (!getline(cin, s)) {             // input berakhir (EOF)
+            cout << "\nInput berakhir. Program ditutup." << endl;
+            exit(0);
+        }
+        bool valid = !s.empty() && s.length() <= 6;
+        for (size_t i = 0; i < s.length() && valid; i++) {
+            if (s[i] < '0' || s[i] > '9') valid = false;
+        }
+        if (valid) {
+            int nilai = atoi(s.c_str());
+            if (nilai > 0 || (bolehNol && nilai == 0)) {
+                return nilai;
+            }
+        }
+        cout << "Input tidak valid. Masukkan angka "
+             << (bolehNol ? "bulat (0 atau lebih)" : "positif")
+             << ", maksimal 6 digit." << endl;
+    }
+}
+
+// Mengembalikan teks yang tidak kosong.
+string bacaTeks(const string& prompt) {
+    while (true) {
+        cout << prompt;
+        string s;
+        if (!getline(cin, s)) {
+            cout << "\nInput berakhir. Program ditutup." << endl;
+            exit(0);
+        }
+        bool adaIsi = false;
+        for (size_t i = 0; i < s.length(); i++) {
+            if (s[i] != ' ' && s[i] != '\t') adaIsi = true;
+        }
+        if (adaIsi) return s;
+        cout << "Input tidak boleh kosong." << endl;
+    }
 }
 
 int main() {
+    inisialisasiAntrean();
+    inisialisasiTumpukan();
+
     int pilihan;
     do {
-        tampilkanPilihan();
-        pilihan = bacaMenu();
+        tampilkanMenu();
+        pilihan = bacaAngka("Pilihan menu: ", true);
+
         switch (pilihan) {
-            case 1: tambahPesanan(); break;
-            case 2: tampilkanSemuaPesanan(); break;
-            case 3: ubahPesanan(); break;
-            case 4: hapusPesanan(); break;
-            case 5: cariPesanan(); break;
-            case 6: masukkanAntrean(); break;
-            case 7: prosesPesanan(); break;
-            case 8: tampilkanAntrean(); break;
-            case 9: tampilkanRiwayat(); break;
-            case 10: undoPenyelesaian(); break;
-            case 11: bubbleSortHalaman(); break;
-            case 12: selectionSortHarga(); break;
-            case 13: cout << "Total lembar selesai dicetak: " << totalLembarSelesai(head) << '\n'; break;
-            case 14: cout << "Total pendapatan dari pesanan selesai: Rp" << totalPendapatan(head) << '\n'; break;
-            case 0: cout << "Terima kasih. Program selesai.\n"; break;
-            default: cout << "Menu tidak tersedia. Silakan pilih 0 sampai 14.\n";
+            case 1:  tambahPesanan();               break;
+            case 2:  tampilSemuaPesanan();          break;
+            case 3:  ubahPesanan();                 break;
+            case 4:  hapusPesanan();                break;
+            case 5:  cariPesanan();                 break;
+            case 6:  masukkanKeAntrean();           break;
+            case 7:  prosesPesananBerikutnya();     break;
+            case 8:  tampilAntrean();               break;
+            case 9:  tampilRiwayat();               break;
+            case 10: batalkanPenyelesaian();        break;
+            case 11: bubbleSortJumlahHalaman();     break;
+            case 12: selectionSortTotalHarga();     break;
+            case 13:
+                cout << "\nTotal lembar yang telah dicetak: "
+                     << hitungTotalLembarRekursif(kepala) << " lembar" << endl;
+                break;
+            case 14:
+                cout << "\nTotal pendapatan percetakan: Rp"
+                     << hitungTotalPendapatanRekursif(kepala) << endl;
+                break;
+            case 0:
+                cout << "Terima kasih. Program selesai." << endl;
+                break;
+            default:
+                cout << "Pilihan menu tidak tersedia (0-14)." << endl;
         }
     } while (pilihan != 0);
 
-    hapusSemuaPesanan();
+    // Bebaskan memori linked list
+    while (kepala != nullptr) {
+        PesananCetak* hapus = kepala;
+        kepala = kepala->next;
+        delete hapus;
+    }
     return 0;
 }
