@@ -62,3 +62,54 @@ void bubbleSortHalaman();
 void selectionSortHarga();
 long long totalLembarSelesai(Pesanan* p);
 long long totalPendapatan(Pesanan* p);
+
+
+#include "../include/program.h"
+
+// Tugas Anggota 2: menu 3, 4, dan 5.
+void ubahPesanan() {
+    int id = bacaAngka("ID pesanan yang akan diubah: ");
+    Pesanan* p = cariPesananId(id);
+    if (p == NULL) { cout << "Pesanan tidak ditemukan.\n"; return; }
+    if (strcmp(p->status, "PENDING") != 0) {
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah.\n";
+        return;
+    }
+
+    // ID tidak boleh diubah.
+    bacaTeks("Nama pelanggan baru: ", p->namaPelanggan, 100);
+    bacaTeks("Nama dokumen baru: ", p->namaDokumen, 100);
+    p->jumlahHalaman = bacaAngka("Jumlah halaman baru: ");
+    p->jumlahSalinan = bacaAngka("Jumlah salinan baru: ");
+    p->totalHarga = hitungTotal(p->jumlahHalaman, p->jumlahSalinan);
+    cout << "Pesanan berhasil diubah. Total harga baru: Rp" << p->totalHarga << '\n';
+}
+
+void hapusPesanan() {
+    int id = bacaAngka("ID pesanan yang akan dihapus: ");
+    Pesanan* sekarang = head;
+    Pesanan* sebelumnya = NULL;
+    while (sekarang != NULL && sekarang->id != id) {
+        sebelumnya = sekarang;
+        sekarang = sekarang->next;
+    }
+    if (sekarang == NULL) { cout << "Pesanan tidak ditemukan.\n"; return; }
+    if (strcmp(sekarang->status, "PENDING") != 0) {
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat dihapus.\n";
+        return;
+    }
+    if (sebelumnya == NULL) head = sekarang->next;
+    else sebelumnya->next = sekarang->next;
+    delete sekarang;
+    cout << "Pesanan berhasil dihapus.\n";
+}
+
+void cariPesanan() {
+    int id = bacaAngka("ID pesanan yang dicari: ");
+    Pesanan* p = cariPesananId(id);
+    if (p == NULL) cout << "Pesanan tidak ditemukan.\n";
+    else {
+        cout << "\nPesanan ditemukan:\n";
+        tampilkanPesanan(p);
+    }
+}
