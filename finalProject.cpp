@@ -3,10 +3,10 @@
 //  Topik 05 : Printing Service Management System
 //
 //  PEMBAGIAN TUGAS
-//  Orang 1 : Linked List (FR01-05) + fungsi tampil data
-//  Orang 2 : Queue / antrean circular array (FR06-07, FR08 sebagai bonus)
-//  Orang 3 : Dasar Stack (init, kosong, penuh, push)
-//  Orang 4 : main/menu dan validasi input
+//  Lutfan : Linked List (FR01-05) + fungsi tampil data
+//  Afkar : Queue / antrean circular array (FR06-07, FR08 sebagai bonus)
+//  Fakhru : Dasar Stack (init, kosong, penuh, push)
+//  Niam : main/menu dan validasi input
 //
 //  Belum dikerjakan: FR09-FR14 (riwayat, undo, sorting, rekursi)
 //  Jangan Pakai std::stack, std::queue, std::vector, std::list, std::sort
@@ -48,7 +48,7 @@ int atas = -1;                       // indeks elemen paling atas
 // ---------------------------------------------------------------------
 // PROTOTYPE FUNGSI
 // ---------------------------------------------------------------------
-// Orang 1
+// Lutfan
 PesananCetak* buatNode(int id, string nama, string dokumen, int halaman, int copy);
 void tambahDiAkhir(PesananCetak* nodeBaru);
 bool idSudahAda(int id);
@@ -61,7 +61,7 @@ void ubahPesanan();
 void hapusPesanan();
 void cariPesanan();
 
-// Orang 2
+// Afkar
 void inisialisasiAntrean();
 bool antreanKosong();
 bool antreanPenuh();
@@ -71,20 +71,20 @@ void masukkanKeAntrean();
 void prosesPesananBerikutnya();
 void tampilAntrean();
 
-// Orang 3
+// Fakhru
 void inisialisasiTumpukan();
 bool tumpukanKosong();
 bool tumpukanPenuh();
 void push(int id);
 
-// Orang 4
+// Niam
 void tampilkanMenu();
 int bacaAngka(const string& prompt, bool bolehNol = false);
 string bacaTeks(const string& prompt);
 
 
 // =====================================================================
-// ORANG 1 : LINKED LIST (FR01 - FR05)
+// Lutfan : LINKED LIST (FR01 - FR05)
 // =====================================================================
 
 PesananCetak* buatNode(int id, string nama, string dokumen, int halaman, int copy) {
@@ -262,7 +262,7 @@ void cariPesanan() {
 
 
 // =====================================================================
-// ORANG 2 : QUEUE - CIRCULAR ARRAY (FR06, FR07, FR08 bonus)
+// Afkar : QUEUE - CIRCULAR ARRAY (FR06, FR07, FR08 bonus)
 // =====================================================================
 
 void inisialisasiAntrean() {
@@ -364,7 +364,7 @@ void tampilAntrean() {
 
 
 // =====================================================================
-// ORANG 3 : DASAR STACK (dibutuhkan FR07)
+// Fakhru : DASAR STACK (dibutuhkan FR07)
 // Menyusul: pop, tampilRiwayat, batalkanPenyelesaian, 2 fungsi rekursif
 // =====================================================================
 
@@ -391,7 +391,7 @@ void push(int id) {
 
 
 // =====================================================================
-// ORANG 4 : MAIN/MENU DAN VALIDASI INPUT
+// Niam : MAIN/MENU DAN VALIDASI INPUT
 // Menyusul: tukarData, Bubble Sort, Selection Sort, laporan Big O
 // =====================================================================
 
