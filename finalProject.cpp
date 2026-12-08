@@ -95,7 +95,7 @@ PesananCetak* buatNode(int id, string nama, string dokumen, int halaman, int cop
     node->jumlahHalaman = halaman;
     node->jumlahCopy = copy;
     node->totalHarga = (long long)halaman * copy * HARGA_PER_LEMBAR;
-    node->status = "PENDING";               // BR02
+    node->status = "PENDING";              
     node->next = nullptr;
     return node;
 }
@@ -129,33 +129,25 @@ PesananCetak* cariNodeById(int id) {
 }
 
 void tampilkanHeaderTabel() {
-    cout << left
-         << setw(8)  << "ID"
-         << setw(18) << "Pelanggan"
-         << setw(20) << "Dokumen"
-         << setw(8)  << "Hal"
-         << setw(8)  << "Copy"
-         << setw(14) << "Total (Rp)"
-         << "Status" << endl;
-    cout << string(84, '-') << endl;
+    cout << "========================================" << endl;
 }
 
 void tampilkanPesanan(PesananCetak* node) {
-    cout << left
-         << setw(8)  << node->id
-         << setw(18) << node->namaPelanggan
-         << setw(20) << node->namaDokumen
-         << setw(8)  << node->jumlahHalaman
-         << setw(8)  << node->jumlahCopy
-         << setw(14) << node->totalHarga
-         << node->status << endl;
+    cout << "ID Pesanan     : " << node->id << endl;
+    cout << "Pelanggan      : " << node->namaPelanggan << endl;
+    cout << "Dokumen        : " << node->namaDokumen << endl;
+    cout << "Jumlah Halaman : " << node->jumlahHalaman << " hal" << endl;
+    cout << "Jumlah Copy    : " << node->jumlahCopy << " copy" << endl;
+    cout << "Total Harga    : Rp" << node->totalHarga << endl;
+    cout << "Status         : " << node->status << endl;
+    cout << "----------------------------------------" << endl;
 }
 
 // FR01 / menu 1
 void tambahPesanan() {
     cout << "\n=== Tambah Pesanan Cetak ===" << endl;
     int id = bacaAngka("ID pesanan (angka positif): ");
-    if (idSudahAda(id)) {                   // BR01: ID harus unik
+    if (idSudahAda(id)) {      
         cout << "Gagal: ID " << id << " sudah digunakan." << endl;
         return;
     }
@@ -173,7 +165,7 @@ void tambahPesanan() {
 // FR02 / menu 2
 void tampilSemuaPesanan() {
     cout << "\n=== Daftar Seluruh Pesanan ===" << endl;
-    if (kepala == nullptr) {                // BR09
+    if (kepala == nullptr) {           
         cout << "Data pesanan masih kosong." << endl;
         return;
     }
@@ -198,12 +190,12 @@ void ubahPesanan() {
         cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
         return;
     }
-    if (node->status != "PENDING") {        // BR03
+    if (node->status != "PENDING") {      
         cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah "
              << "(status saat ini: " << node->status << ")." << endl;
         return;
     }
-    // ID tidak boleh diubah (BR01)
+   
     node->namaPelanggan = bacaTeks("Nama pelanggan baru : ");
     node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
     node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
@@ -225,14 +217,14 @@ void hapusPesanan() {
         cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
         return;
     }
-    if (node->status != "PENDING") {        // BR03
+    if (node->status != "PENDING") {        
         cout << "Gagal: hanya pesanan berstatus PENDING yang dapat dihapus "
              << "(status saat ini: " << node->status << ")." << endl;
         return;
     }
-    if (kepala == node) {                   // hapus node pertama
+    if (kepala == node) {                  
         kepala = node->next;
-    } else {                                // hapus node tengah / terakhir
+    } else {                               
         PesananCetak* prev = kepala;
         while (prev->next != node) {
             prev = prev->next;
