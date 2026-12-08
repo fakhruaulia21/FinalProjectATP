@@ -1,5 +1,5 @@
 // =====================================================================
-//  FINAL PROJECT ATP 2026  -  VERSI PROGRESS (sampai FR07)
+//  FINAL PROJECT ATP 2026  -   sampai FR07)
 //  Topik 05 : Printing Service Management System
 //
 //  PEMBAGIAN TUGAS
@@ -9,7 +9,7 @@
 //  Orang 4 : main/menu dan validasi input
 //
 //  Belum dikerjakan: FR09-FR14 (riwayat, undo, sorting, rekursi)
-//  Tidak memakai std::stack, std::queue, std::vector, std::list, std::sort
+//  Jangan Pakai std::stack, std::queue, std::vector, std::list, std::sort
 // =====================================================================
 
 #include <iostream>
