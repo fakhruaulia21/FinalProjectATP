@@ -14,7 +14,6 @@
 
 #include <iostream>
 #include <string>
-#include <iomanip>
 #include <cstdlib>
 using namespace std;
 
@@ -372,10 +371,6 @@ bool tumpukanPenuh() {
     return atas == KAPASITAS - 1;
 }
 
-// Fungsi PUSH (untuk analisis kompleksitas)
-// Time complexity            : O(1)  -> langsung isi indeks atas
-// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
-// Prasyarat: pemanggil sudah memastikan stack tidak penuh
 void push(int id) {
     atas++;
     tumpukan[atas] = id;
