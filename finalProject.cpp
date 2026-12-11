@@ -4,7 +4,7 @@
 //
 //  PEMBAGIAN TUGAS
 //  Lutfan : Linked List (FR01-05) + fungsi tampil data
-//  Afkar : Queue / antrean circular array (FR06-07, FR08 sebagai bonus)
+//  Afkar : Queue / antrean circular array (FR06-07, FR08 bonus)
 //  Fakhru : Dasar Stack (init, kosong, penuh, push)
 //  Niam : main/menu dan validasi input
 //
@@ -18,7 +18,7 @@
 using namespace std;
 
 // ---------------------------------------------------------------------
-// KONSTANTA, STRUCT, DAN VARIABEL GLOBAL (disepakati bersama)
+// KONSTANTA, STRUCT, DAN VARIABEL GLOBAL 
 // ---------------------------------------------------------------------
 const int KAPASITAS = 100;
 const int HARGA_PER_LEMBAR = 500;
@@ -157,8 +157,7 @@ void tambahPesanan() {
 
     PesananCetak* baru = buatNode(id, nama, dokumen, halaman, copy);
     tambahDiAkhir(baru);
-    cout << "Pesanan berhasil ditambahkan. Total harga: Rp"
-         << baru->totalHarga << " (status PENDING)" << endl;
+    cout << "Pesanan berhasil ditambahkan. Total harga: Rp" << baru->totalHarga << " (status PENDING)" << endl;
 }
 
 // FR02 / menu 2
@@ -190,17 +189,51 @@ void ubahPesanan() {
         return;
     }
     if (node->status != "PENDING") {      
-        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah "
-             << "(status saat ini: " << node->status << ")." << endl;
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah " << "(status saat ini: " << node->status << ")." << endl;
         return;
     }
    
-    node->namaPelanggan = bacaTeks("Nama pelanggan baru : ");
-    node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
-    node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
-    node->jumlahCopy    = bacaAngka("Jumlah copy baru    : ");
+    cout << "\nData pesanan saat ini:" << endl;
+    tampilkanHeaderTabel();
+    tampilkanPesanan(node);
+
+    cout << "Pilih bagian yang ingin diubah:" << endl;
+    cout << " 1. Nama dokumen" << endl;
+    cout << " 2. Jumlah halaman" << endl;
+    cout << " 3. Jumlah copy" << endl;
+    cout << " 4. Semua data" << endl;
+    cout << " 0. Batal" << endl;
+
+    int pilihan;
+    while (true) {
+        pilihan = bacaAngka("Pilihan ubah: ", true);
+        if (pilihan >= 0 && pilihan <= 4) break;
+        cout << "Pilihan tidak tersedia. Masukkan angka 0 sampai 4." << endl;
+    }
+
+    switch (pilihan) {
+        case 1:
+            node->namaDokumen = bacaTeks("Nama dokumen baru   : ");
+            break;
+        case 2:
+            node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
+            break;
+        case 3:
+            node->jumlahCopy = bacaAngka("Jumlah copy baru    : ");
+            break;
+        case 4:
+            node->namaPelanggan = bacaTeks("Nama pelanggan baru : ");
+            node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
+            node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
+            node->jumlahCopy    = bacaAngka("Jumlah copy baru    : ");
+            break;
+        case 0:
+            cout << "Perubahan pesanan dibatalkan." << endl;
+            return;
+    }
+
     node->totalHarga = (long long)node->jumlahHalaman * node->jumlahCopy * HARGA_PER_LEMBAR;
-    cout << "Pesanan berhasil diubah. Total harga baru: Rp" << node->totalHarga << endl;
+    cout << "Pesanan berhasil diubah. Total harga: Rp" << node->totalHarga << endl;
 }
 
 // FR04 / menu 4
