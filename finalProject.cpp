@@ -1,14 +1,14 @@
 // =====================================================================
-//  FINAL PROJECT ATP 2026  -   sampai FR07)
+//  FINAL PROJECT ATP 2026
 //  Topik 05 : Printing Service Management System
 //
 //  PEMBAGIAN TUGAS
 //  Lutfan : Linked List (FR01-05) + fungsi tampil data
-//  Afkar : Queue / antrean circular array (FR06-07, FR08 bonus)
-//  Fakhru : Dasar Stack (init, kosong, penuh, push)
-//  Niam : main/menu dan validasi input
+//  Afkar  : Queue / antrean circular array (FR06-07, FR08 bonus)
+//  Fakhru : Stack (FR09-10) dan Rekursi (FR13-14)
+//  Niam   : main/menu dan validasi input (sorting menyusul)
 //
-//  Belum dikerjakan: FR09-FR14 (riwayat, undo, sorting, rekursi)
+//  Belum dikerjakan: FR11-FR12 (sorting) dan laporan Big O
 //  Jangan Pakai std::stack, std::queue, std::vector, std::list, std::sort
 // =====================================================================
 
@@ -75,6 +75,11 @@ void inisialisasiTumpukan();
 bool tumpukanKosong();
 bool tumpukanPenuh();
 void push(int id);
+int pop();
+void tampilRiwayat();
+void batalkanPenyelesaian();
+long long hitungTotalLembarRekursif(PesananCetak* node);
+long long hitungTotalPendapatanRekursif(PesananCetak* node);
 
 // Niam
 void tampilkanMenu();
@@ -388,8 +393,7 @@ void tampilAntrean() {
 
 
 // =====================================================================
-// Fakhru : DASAR STACK (dibutuhkan FR07)
-// Menyusul: pop, tampilRiwayat, batalkanPenyelesaian, 2 fungsi rekursif
+// Fakhru : STACK (FR09, FR10) DAN REKURSI (FR13, FR14)
 // =====================================================================
 
 void inisialisasiTumpukan() {
@@ -404,9 +408,84 @@ bool tumpukanPenuh() {
     return atas == KAPASITAS - 1;
 }
 
+// Fungsi PUSH (untuk analisis kompleksitas)
+// Time complexity            : O(1)  -> langsung isi indeks atas
+// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
+// Prasyarat: pemanggil sudah memastikan stack tidak penuh
 void push(int id) {
     atas++;
     tumpukan[atas] = id;
+}
+
+// Prasyarat: pemanggil sudah memastikan stack tidak kosong
+int pop() {
+    int id = tumpukan[atas];
+    atas--;
+    return id;
+}
+
+// FR09 / menu 9
+void tampilRiwayat() {
+    cout << "\n=== Riwayat Penyelesaian (terbaru ke terlama) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Belum ada riwayat penyelesaian." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
+    for (int i = atas; i >= 0; i--) {       // BR06: LIFO, dari atas turun ke 0
+        PesananCetak* node = cariNodeById(tumpukan[i]);
+        if (node != nullptr) {
+            tampilkanPesanan(node);
+        }
+    }
+}
+
+// FR10 / menu 10
+void batalkanPenyelesaian() {
+    cout << "\n=== Batalkan Penyelesaian Terakhir (Undo) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Tidak ada riwayat yang dapat dibatalkan." << endl;
+        return;
+    }
+    if (antreanPenuh()) {                   // BR10: cek SEBELUM pop
+        cout << "Gagal: antrean penuh (kapasitas " << KAPASITAS
+             << "). Undo dibatalkan." << endl;
+        return;
+    }
+    int id = pop();                         // BR07: ambil ID terakhir dari stack
+    PesananCetak* node = cariNodeById(id);
+    if (node != nullptr) {
+        node->status = "QUEUED";
+    }
+    enqueue(id);                            // masuk ke belakang antrean
+    cout << "Pesanan " << id << " dikembalikan ke antrean (status QUEUED)." << endl;
+}
+
+// FR13 / menu 13 : total lembar dari pesanan COMPLETED
+// Fungsi REKURSIF (untuk analisis kompleksitas)
+// Time complexity            : O(n)  -> setiap node dikunjungi satu kali
+// Auxiliary space complexity : O(n)  -> kedalaman rekursi (call stack) sebanyak n
+long long hitungTotalLembarRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12: list kosong = 0
+        return 0;
+    }
+    long long lembar = 0;
+    if (node->status == "COMPLETED") {
+        lembar = (long long)node->jumlahHalaman * node->jumlahCopy;
+    }
+    return lembar + hitungTotalLembarRekursif(node->next);
+}
+
+// FR14 / menu 14 : total pendapatan dari pesanan COMPLETED
+long long hitungTotalPendapatanRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12
+        return 0;
+    }
+    long long pendapatan = 0;
+    if (node->status == "COMPLETED") {
+        pendapatan = node->totalHarga;
+    }
+    return pendapatan + hitungTotalPendapatanRekursif(node->next);
 }
 
 
@@ -427,6 +506,10 @@ void tampilkanMenu() {
     cout << " 6.  Masukkan pesanan ke antrean" << endl;
     cout << " 7.  Proses pesanan berikutnya" << endl;
     cout << " 8.  Tampilkan antrean" << endl;
+    cout << " 9.  Tampilkan riwayat penyelesaian" << endl;
+    cout << " 10. Batalkan penyelesaian terakhir (undo)" << endl;
+    cout << " 13. Total lembar yang telah dicetak" << endl;
+    cout << " 14. Total pendapatan percetakan" << endl;
     cout << " 0.  Keluar" << endl;
     cout << "=========================================" << endl;
 }
@@ -494,9 +577,18 @@ int main() {
             case 6:  masukkanKeAntrean();           break;
             case 7:  prosesPesananBerikutnya();     break;
             case 8:  tampilAntrean();               break;
-            case 9: case 10: case 11:
-            case 12: case 13: case 14:
+            case 9:  tampilRiwayat();               break;
+            case 10: batalkanPenyelesaian();        break;
+            case 11: case 12:
                 cout << "Fitur ini belum tersedia (masih dalam pengerjaan)." << endl;
+                break;
+            case 13:
+                cout << "\nTotal lembar yang telah dicetak: "
+                     << hitungTotalLembarRekursif(kepala) << " lembar" << endl;
+                break;
+            case 14:
+                cout << "\nTotal pendapatan percetakan: Rp"
+                     << hitungTotalPendapatanRekursif(kepala) << endl;
                 break;
             case 0:
                 cout << "Terima kasih. Program selesai." << endl;
