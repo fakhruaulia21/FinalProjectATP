@@ -289,7 +289,106 @@ void cariPesanan() {
     tampilkanPesanan(node);
 }
 
+// =====================================================================
+// Afkar : QUEUE - CIRCULAR ARRAY (FR06, FR07, FR08 bonus)
+// =====================================================================
 
+void inisialisasiAntrean() {
+    depan = 0;
+    belakang = 0;
+    jumlahAntrean = 0;
+}
+
+bool antreanKosong() {
+    return jumlahAntrean == 0;
+}
+
+bool antreanPenuh() {
+    return jumlahAntrean == KAPASITAS;
+}
+
+// Fungsi ENQUEUE (untuk analisis kompleksitas)
+// Time complexity            : O(1)  -> langsung isi indeks belakang
+// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
+// Prasyarat: pemanggil sudah memastikan antrean tidak penuh
+void enqueue(int id) {
+    antrean[belakang] = id;
+    belakang = (belakang + 1) % KAPASITAS;
+    jumlahAntrean++;
+}
+
+// Prasyarat: pemanggil sudah memastikan antrean tidak kosong
+int dequeue() {
+    int id = antrean[depan];
+    depan = (depan + 1) % KAPASITAS;
+    jumlahAntrean--;
+    return id;
+}
+
+// FR06 / menu 6
+void masukkanKeAntrean() {
+    cout << "\n=== Masukkan Pesanan ke Antrean ===" << endl;
+    if (kepala == nullptr) {
+        cout << "Data pesanan masih kosong." << endl;
+        return;
+    }
+    int id = bacaAngka("ID pesanan: ");
+    PesananCetak* node = cariNodeById(id);
+    if (node == nullptr) {
+        cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
+        return;
+    }
+    if (node->status != "PENDING") {        // BR04
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat masuk antrean "
+             << "(status saat ini: " << node->status << ")." << endl;
+        return;
+    }
+    if (antreanPenuh()) {                   // BR10: tolak tanpa ubah apa pun
+        cout << "Gagal: antrean penuh (kapasitas " << KAPASITAS << ")." << endl;
+        return;
+    }
+    enqueue(id);
+    node->status = "QUEUED";
+    cout << "Pesanan " << id << " masuk antrean (status QUEUED)." << endl;
+}
+
+// FR07 / menu 7
+void prosesPesananBerikutnya() {
+    cout << "\n=== Proses Pesanan Berikutnya ===" << endl;
+    if (antreanKosong()) {                  // BR09
+        cout << "Antrean kosong, tidak ada pesanan untuk diproses." << endl;
+        return;
+    }
+    if (tumpukanPenuh()) {                  // BR10: cek SEBELUM dequeue
+        cout << "Gagal: riwayat penyelesaian penuh (kapasitas " << KAPASITAS
+             << "). Pesanan tidak diproses." << endl;
+        return;
+    }
+    int id = dequeue();                     // BR05: FIFO
+    PesananCetak* node = cariNodeById(id);
+    if (node != nullptr) {
+        node->status = "COMPLETED";
+    }
+    push(id);                               // masuk riwayat (stack)
+    cout << "Pesanan " << id << " selesai diproses (status COMPLETED)." << endl;
+}
+
+// FR08 / menu 8 (bonus, berguna untuk mengetes antrean)
+void tampilAntrean() {
+    cout << "\n=== Antrean Pesanan (depan ke belakang) ===" << endl;
+    if (antreanKosong()) {                  // BR09
+        cout << "Antrean kosong." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
+    for (int i = 0; i < jumlahAntrean; i++) {
+        int indeks = (depan + i) % KAPASITAS;
+        PesananCetak* node = cariNodeById(antrean[indeks]);
+        if (node != nullptr) {
+            tampilkanPesanan(node);
+        }
+    }
+}
 
 
 // =====================================================================
