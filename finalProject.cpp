@@ -1,13 +1,25 @@
 // =====================================================================
+<<<<<<< HEAD
 //  FINAL PROJECT ATP 2026  -  FR01 sampai FR14 LENGKAP
+=======
+//  FINAL PROJECT ATP 2026
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 //  Topik 05 : Printing Service Management System
 //
 //  PEMBAGIAN TUGAS
 //  Lutfan : Linked List (FR01-05) + fungsi tampil data
+<<<<<<< HEAD
 //  Afkar : Queue / antrean circular array (FR06-07, FR08 bonus)
 //  Fakhru : Stack (FR09-10) + rekursi (FR13-14)
 //  Niam : main/menu, validasi input, sorting (FR11-12), Big O
 //
+=======
+//  Afkar  : Queue / antrean circular array (FR06-07, FR08 bonus)
+//  Fakhru : Stack (FR09-10) dan Rekursi (FR13-14)
+//  Niam   : main/menu dan validasi input (sorting menyusul)
+//
+//  Belum dikerjakan: FR11-FR12 (sorting) dan laporan Big O
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 //  Jangan Pakai std::stack, std::queue, std::vector, std::list, std::sort
 // =====================================================================
 
@@ -19,7 +31,11 @@
 using namespace std;
 
 // ---------------------------------------------------------------------
+<<<<<<< HEAD
 // KONSTANTA, STRUCT, DAN VARIABEL GLOBAL
+=======
+// KONSTANTA, STRUCT, DAN VARIABEL GLOBAL 
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 // ---------------------------------------------------------------------
 const int KAPASITAS = 100;
 const int HARGA_PER_LEMBAR = 500;
@@ -81,8 +97,11 @@ void tampilRiwayat();
 void batalkanPenyelesaian();
 long long hitungTotalLembarRekursif(PesananCetak* node);
 long long hitungTotalPendapatanRekursif(PesananCetak* node);
+<<<<<<< HEAD
 void tampilTotalLembar();
 void tampilTotalPendapatan();
+=======
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 
 // Niam
 void tampilkanMenu();
@@ -169,8 +188,7 @@ void tambahPesanan() {
 
     PesananCetak* baru = buatNode(id, nama, dokumen, halaman, copy);
     tambahDiAkhir(baru);
-    cout << "Pesanan berhasil ditambahkan. Total harga: Rp"
-         << baru->totalHarga << " (status PENDING)" << endl;
+    cout << "Pesanan berhasil ditambahkan. Total harga: Rp" << baru->totalHarga << " (status PENDING)" << endl;
 }
 
 // FR02 / menu 2
@@ -201,6 +219,7 @@ void ubahPesanan() {
         cout << "Pesanan dengan ID " << id << " tidak ditemukan." << endl;
         return;
     }
+<<<<<<< HEAD
     if (node->status != "PENDING") {
         cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah "
              << "(status saat ini: " << node->status << ")." << endl;
@@ -210,8 +229,54 @@ void ubahPesanan() {
     node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
     node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
     node->jumlahCopy    = bacaAngka("Jumlah copy baru    : ");
+=======
+    if (node->status != "PENDING") {      
+        cout << "Gagal: hanya pesanan berstatus PENDING yang dapat diubah " << "(status saat ini: " << node->status << ")." << endl;
+        return;
+    }
+   
+    cout << "\nData pesanan saat ini:" << endl;
+    tampilkanHeaderTabel();
+    tampilkanPesanan(node);
+
+    cout << "Pilih bagian yang ingin diubah:" << endl;
+    cout << " 1. Nama dokumen" << endl;
+    cout << " 2. Jumlah halaman" << endl;
+    cout << " 3. Jumlah copy" << endl;
+    cout << " 4. Semua data" << endl;
+    cout << " 0. Batal" << endl;
+
+    int pilihan;
+    while (true) {
+        pilihan = bacaAngka("Pilihan ubah: ", true);
+        if (pilihan >= 0 && pilihan <= 4) break;
+        cout << "Pilihan tidak tersedia. Masukkan angka 0 sampai 4." << endl;
+    }
+
+    switch (pilihan) {
+        case 1:
+            node->namaDokumen = bacaTeks("Nama dokumen baru   : ");
+            break;
+        case 2:
+            node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
+            break;
+        case 3:
+            node->jumlahCopy = bacaAngka("Jumlah copy baru    : ");
+            break;
+        case 4:
+            node->namaPelanggan = bacaTeks("Nama pelanggan baru : ");
+            node->namaDokumen   = bacaTeks("Nama dokumen baru   : ");
+            node->jumlahHalaman = bacaAngka("Jumlah halaman baru : ");
+            node->jumlahCopy    = bacaAngka("Jumlah copy baru    : ");
+            break;
+        case 0:
+            cout << "Perubahan pesanan dibatalkan." << endl;
+            return;
+    }
+
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
     node->totalHarga = (long long)node->jumlahHalaman * node->jumlahCopy * HARGA_PER_LEMBAR;
-    cout << "Pesanan berhasil diubah. Total harga baru: Rp" << node->totalHarga << endl;
+    cout << "Pesanan berhasil diubah. Total harga: Rp" << node->totalHarga << endl;
 }
 
 // FR04 / menu 4
@@ -261,7 +326,6 @@ void cariPesanan() {
     tampilkanHeaderTabel();
     tampilkanPesanan(node);
 }
-
 
 // =====================================================================
 // Afkar : QUEUE - CIRCULAR ARRAY (FR06, FR07, FR08 bonus)
@@ -364,7 +428,11 @@ void tampilAntrean() {
 
 
 // =====================================================================
+<<<<<<< HEAD
 // Fakhru : STACK (FR09, FR10) + REKURSI (FR13, FR14)
+=======
+// Fakhru : STACK (FR09, FR10) DAN REKURSI (FR13, FR14)
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 // =====================================================================
 
 void inisialisasiTumpukan() {
@@ -380,16 +448,25 @@ bool tumpukanPenuh() {
 }
 
 // Fungsi PUSH (untuk analisis kompleksitas)
+<<<<<<< HEAD
 // Time complexity            : O(1)
 // Auxiliary space complexity : O(1)
+=======
+// Time complexity            : O(1)  -> langsung isi indeks atas
+// Auxiliary space complexity : O(1)  -> tidak ada memori tambahan
+// Prasyarat: pemanggil sudah memastikan stack tidak penuh
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 void push(int id) {
     atas++;
     tumpukan[atas] = id;
 }
 
+<<<<<<< HEAD
 // Fungsi POP
 // Time complexity            : O(1)
 // Auxiliary space complexity : O(1)
+=======
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 // Prasyarat: pemanggil sudah memastikan stack tidak kosong
 int pop() {
     int id = tumpukan[atas];
@@ -398,6 +475,7 @@ int pop() {
 }
 
 // FR09 / menu 9
+<<<<<<< HEAD
 // Menampilkan riwayat dari terbaru ke terlama (LIFO) sesuai BR06
 void tampilRiwayat() {
     cout << "\n=== Riwayat Penyelesaian (terbaru dahulu) ===" << endl;
@@ -407,6 +485,16 @@ void tampilRiwayat() {
     }
     tampilkanHeaderTabel();
     for (int i = atas; i >= 0; i--) {
+=======
+void tampilRiwayat() {
+    cout << "\n=== Riwayat Penyelesaian (terbaru ke terlama) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Belum ada riwayat penyelesaian." << endl;
+        return;
+    }
+    tampilkanHeaderTabel();
+    for (int i = atas; i >= 0; i--) {       // BR06: LIFO, dari atas turun ke 0
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
         PesananCetak* node = cariNodeById(tumpukan[i]);
         if (node != nullptr) {
             tampilkanPesanan(node);
@@ -415,6 +503,7 @@ void tampilRiwayat() {
 }
 
 // FR10 / menu 10
+<<<<<<< HEAD
 // Undo: pop ID terakhir dari stack, ubah status ke QUEUED, enqueue ulang (BR07)
 void batalkanPenyelesaian() {
     cout << "\n=== Batalkan Penyelesaian Terakhir ===" << endl;
@@ -445,6 +534,36 @@ void batalkanPenyelesaian() {
 // BR12: list kosong -> 0
 long long hitungTotalLembarRekursif(PesananCetak* node) {
     if (node == nullptr) return 0;
+=======
+void batalkanPenyelesaian() {
+    cout << "\n=== Batalkan Penyelesaian Terakhir (Undo) ===" << endl;
+    if (tumpukanKosong()) {                 // BR09
+        cout << "Tidak ada riwayat yang dapat dibatalkan." << endl;
+        return;
+    }
+    if (antreanPenuh()) {                   // BR10: cek SEBELUM pop
+        cout << "Gagal: antrean penuh (kapasitas " << KAPASITAS
+             << "). Undo dibatalkan." << endl;
+        return;
+    }
+    int id = pop();                         // BR07: ambil ID terakhir dari stack
+    PesananCetak* node = cariNodeById(id);
+    if (node != nullptr) {
+        node->status = "QUEUED";
+    }
+    enqueue(id);                            // masuk ke belakang antrean
+    cout << "Pesanan " << id << " dikembalikan ke antrean (status QUEUED)." << endl;
+}
+
+// FR13 / menu 13 : total lembar dari pesanan COMPLETED
+// Fungsi REKURSIF (untuk analisis kompleksitas)
+// Time complexity            : O(n)  -> setiap node dikunjungi satu kali
+// Auxiliary space complexity : O(n)  -> kedalaman rekursi (call stack) sebanyak n
+long long hitungTotalLembarRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12: list kosong = 0
+        return 0;
+    }
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
     long long lembar = 0;
     if (node->status == "COMPLETED") {
         lembar = (long long)node->jumlahHalaman * node->jumlahCopy;
@@ -452,12 +571,20 @@ long long hitungTotalLembarRekursif(PesananCetak* node) {
     return lembar + hitungTotalLembarRekursif(node->next);
 }
 
+<<<<<<< HEAD
 // FR14 / menu 14 - rekursif
 // Time complexity            : O(n)
 // Auxiliary space complexity : O(n) -> stack rekursi
 // BR12: list kosong -> 0
 long long hitungTotalPendapatanRekursif(PesananCetak* node) {
     if (node == nullptr) return 0;
+=======
+// FR14 / menu 14 : total pendapatan dari pesanan COMPLETED
+long long hitungTotalPendapatanRekursif(PesananCetak* node) {
+    if (node == nullptr) {                  // base case, BR12
+        return 0;
+    }
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
     long long pendapatan = 0;
     if (node->status == "COMPLETED") {
         pendapatan = node->totalHarga;
@@ -465,6 +592,7 @@ long long hitungTotalPendapatanRekursif(PesananCetak* node) {
     return pendapatan + hitungTotalPendapatanRekursif(node->next);
 }
 
+<<<<<<< HEAD
 // Wrapper FR13
 void tampilTotalLembar() {
     cout << "\n=== Total Lembar yang Telah Dicetak ===" << endl;
@@ -487,6 +615,8 @@ void tampilTotalPendapatan() {
     cout << "Total pendapatan dari pesanan selesai: Rp" << total << endl;
 }
 
+=======
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
 
 // =====================================================================
 // Niam : MAIN/MENU, VALIDASI INPUT, SORTING, BIG O
@@ -504,12 +634,19 @@ void tampilkanMenu() {
     cout << " 6.  Masukkan pesanan ke antrean" << endl;
     cout << " 7.  Proses pesanan berikutnya" << endl;
     cout << " 8.  Tampilkan antrean" << endl;
+<<<<<<< HEAD
     cout << " 9.  Tampilkan riwayat penyelesaian (terbaru dahulu)" << endl;
     cout << " 10. Batalkan penyelesaian terakhir (undo)" << endl;
     cout << " 11. Urutkan berdasarkan jumlah halaman (Bubble Sort)" << endl;
     cout << " 12. Urutkan berdasarkan biaya cetak (Selection Sort)" << endl;
     cout << " 13. Hitung total lembar yang telah dicetak" << endl;
     cout << " 14. Hitung total pendapatan percetakan" << endl;
+=======
+    cout << " 9.  Tampilkan riwayat penyelesaian" << endl;
+    cout << " 10. Batalkan penyelesaian terakhir (undo)" << endl;
+    cout << " 13. Total lembar yang telah dicetak" << endl;
+    cout << " 14. Total pendapatan percetakan" << endl;
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
     cout << " 0.  Keluar" << endl;
     cout << "=========================================" << endl;
 }
@@ -715,10 +852,24 @@ int main() {
             case 8:  tampilAntrean();               break;
             case 9:  tampilRiwayat();               break;
             case 10: batalkanPenyelesaian();        break;
+<<<<<<< HEAD
             case 11: bubbleSortJumlahHalaman();     break;
             case 12: selectionSortTotalHarga();     break;
             case 13: tampilTotalLembar();           break;
             case 14: tampilTotalPendapatan();       break;
+=======
+            case 11: case 12:
+                cout << "Fitur ini belum tersedia (masih dalam pengerjaan)." << endl;
+                break;
+            case 13:
+                cout << "\nTotal lembar yang telah dicetak: "
+                     << hitungTotalLembarRekursif(kepala) << " lembar" << endl;
+                break;
+            case 14:
+                cout << "\nTotal pendapatan percetakan: Rp"
+                     << hitungTotalPendapatanRekursif(kepala) << endl;
+                break;
+>>>>>>> b6039a823c12c9c54b175efb4fc42ab146403e19
             case 0:
                 cout << "Terima kasih. Program selesai." << endl;
                 break;
