@@ -1,0 +1,10 @@
+# Hasil kompilasi
+*.exe
+*.o
+*.obj
+fp
+a.out
+
+# File IDE
+.vscode/
+*.code-workspace

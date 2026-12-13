@@ -99,6 +99,17 @@ COMPLETED
 
 Fitur Undo berfungsi untuk memasukkan kembali pesanan terakhir yang telah selesai ke dalam antrean, bukan mengembalikan seluruh kondisi program sebelumnya.
 
+## 🚀 Cara Menjalankan Program
+
+Berkas sumber utama proyek adalah `finalProject.cpp`.
+
+```bash
+g++ -std=c++17 -Wall -Wextra -o printingSystem finalProject.cpp
+./printingSystem
+```
+
+Pada Windows (MinGW/MSYS2), jalankan `printingSystem.exe`.
+
 ## 🛠️ Teknologi dan Konsep yang Digunakan
 
 - **Bahasa Pemrograman:** C++
@@ -125,7 +136,14 @@ Seluruh struktur data diimplementasikan secara mandiri tanpa menggunakan contain
 - Riwayat penyelesaian ditampilkan menggunakan prinsip LIFO.
 - Fitur Undo akan memasukkan kembali pesanan terakhir yang selesai ke dalam antrean.
 - Proses sorting tidak boleh mengubah urutan ID pada queue maupun stack.
+  - Sorting dilakukan secara in-place dengan menukar seluruh isi data (termasuk ID) antar node. Dengan demikian pasangan ID–data tetap konsisten, pengguna tetap tidak dapat mengubah ID secara manual, dan urutan ID di queue maupun stack tidak berubah.
 - Sistem harus menangani input tidak valid, struktur data kosong, dan kapasitas penuh dengan baik.
 - Seluruh input numerik harus bernilai positif.
 
- Management System | ATP 2026*
+## 📚 Dokumentasi Tambahan
+
+- `LAPORAN_BIG_O.md` — analisis time complexity dan auxiliary space complexity untuk lima fungsi wajib (`cariNodeById`, `push`, `enqueue`, `bubbleSortJumlahHalaman`, `hitungTotalLembarRekursif`) beserta fungsi pendukung lainnya.
+
+---
+
+*Final Project Algoritma dan Pemrograman — Printing Service Management System | ATP 2026*
